@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block page_heading %}Overview{% endblock %}
+{% block content %}
+<div class="welcome-row">
+ <div><span class="eyebrow">MECHVISION / MONITORING CENTER</span><h1>Engine intelligence overview</h1><p class="muted">Monitor prediction activity, model quality and maintenance signals from one workspace.</p></div>
+ <a class="btn primary" href="{{ url_for('engines.predict') }}">＋ New analysis</a>
+</div>
+<div class="notice"><span>◈</span><div><b>Model environment</b><p>Predictions currently use the configured model. Train with NASA C-MAPSS data in Model Lab for a dataset-based experiment.</p></div><a href="{{ url_for('models.overview') }}">Open Model Lab →</a></div>
+<div class="stat-grid">
+ <div class="stat-card"><div class="stat-top"><span>Total analyses</span><i>↗</i></div><strong>{{ stats.total or 0 }}</strong><small>Saved engine predictions</small></div>
+ <div class="stat-card"><div class="stat-top"><span>Critical engines</span><i class="red">!</i></div><strong>{{ stats.critical or 0 }}</strong><small>Predicted RUL in critical band</small></div>
+ <div class="stat-card"><div class="stat-top"><span>Average remaining life</span><i>◷</i></div><strong>{{ "%.1f"|format(stats.avg_rul or 0) }} <small>cycles</small></strong><small>Across saved predictions</small></div>
+ <div class="stat-card"><div class="stat-top"><span>Models evaluated</span><i>⌘</i></div><strong>{{ metrics|length }}</strong><small>Regression candidates</small></div>
+</div>
+<div class="section-head"><div><span class="eyebrow">PERFORMANCE INTELLIGENCE</span><h3>Model performance & sensor signals</h3></div><a class="text-link" href="{{ url_for('models.overview') }}">Explore models →</a></div>
+<div class="analytics-grid">
+ <div class="panel chart-panel"><div class="panel-title"><div><b>Model error comparison</b><small>Mean absolute error · lower is better</small></div><span class="pill">MODEL QUALITY</span></div><div class="chart-wrap"><canvas id="modelChart" data-labels='{{ metrics|map(attribute="model")|list|tojson }}' data-values='{{ metrics|map(attribute="mae")|list|tojson }}'></canvas></div></div>
+ <div class="panel chart-panel"><div class="panel-title"><div><b>Feature influence</b><small>Most influential input features</small></div><span class="pill">TOP FEATURES</span></div><div class="chart-wrap"><canvas id="featureChart" data-labels='{{ importance[:8]|map(attribute="feature")|list|tojson }}' data-values='{{ importance[:8]|map(attribute="importance")|list|tojson }}'></canvas></div></div>
+</div>
+<div class="section-head"><div><span class="eyebrow">PREDICTION REGISTER</span><h3>Latest engine analyses</h3></div><a class="text-link" href="{{ url_for('engines.history') }}">Full history →</a></div>
+<div class="panel table-panel"><table><thead><tr><th>ENGINE</th><th>ESTIMATED RUL</th><th>HEALTH STATUS</th><th>MODEL</th><th>DATE</th></tr></thead><tbody>{% for row in rows %}<tr><td><b>{{ row.engine_name }}</b></td><td>{{ "%.1f"|format(row.rul) }} cycles</td><td><span class="health {{ row.health|lower }}">{{ row.health }}</span></td><td>{{ row.model_name }}</td><td>{{ row.created_at }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No predictions yet. Run your first engine analysis to populate this register.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

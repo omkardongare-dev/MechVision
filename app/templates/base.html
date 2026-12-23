@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MechVision{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head>
+<body>
+{% if current_user %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('dashboard.home') }}"><span class="brand-mark">M</span><span>MechVision <small>ENGINE INTELLIGENCE</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav-link {% if request.endpoint=='dashboard.home' %}active{% endif %}" href="{{ url_for('dashboard.home') }}">◫ <span>Overview</span></a>
+  <a class="nav-link {% if request.endpoint=='engines.predict' %}active{% endif %}" href="{{ url_for('engines.predict') }}">⌁ <span>Engine analysis</span></a>
+  <a class="nav-link {% if request.endpoint=='engines.history' %}active{% endif %}" href="{{ url_for('engines.history') }}">◷ <span>Prediction history</span></a>
+  <a class="nav-link {% if request.endpoint=='models.overview' %}active{% endif %}" href="{{ url_for('models.overview') }}">⌘ <span>Model Lab</span></a>
+  <div class="sidebar-bottom"><div class="user-mini"><div class="avatar">{{ current_user.name[0]|upper }}</div><div><b>{{ current_user.name }}</b><small>{{ current_user.email }}</small></div></div><a class="nav-link" href="{{ url_for('auth.logout') }}">↪ <span>Sign out</span></a></div>
+</aside>
+{% endif %}
+<main class="{% if current_user %}main{% else %}auth-main{% endif %}">
+  {% if current_user %}<header class="topbar"><div><span class="eyebrow">ENGINE ANALYTICS / WORKSPACE</span><h2>{% block page_heading %}Overview{% endblock %}</h2></div><div class="top-right"><span class="status-dot"></span> System operational <div class="avatar small">{{ current_user.name[0]|upper }}</div></div></header>{% endif %}
+  <section class="content">
+    {% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    {% block content %}{% endblock %}
+  </section>
+</main>
+<script src="{{ url_for('static',filename='js/app.js') }}"></script>
+</body></html>

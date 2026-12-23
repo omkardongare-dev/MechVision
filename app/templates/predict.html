@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block page_heading %}Engine prediction{% endblock %}
+{% block content %}
+<div class="page-intro"><span class="eyebrow">INFERENCE WORKSPACE</span><h1>Analyze engine health</h1><p class="muted">Enter operating conditions and sensor readings to estimate remaining useful life.</p></div>
+{% if result %}<div class="result-card"><div><span class="eyebrow">PREDICTION COMPLETE · {{ result.engine }}</span><h2>{{ result.rul }} <small>cycles remaining</small></h2><span class="health {{ result.health|lower }}">{{ result.health }} status</span><p class="muted">Model: {{ result.model }}</p></div><div class="result-icon">⌁</div></div>{% endif %}
+<div class="panel form-panel"><div class="panel-title"><div><b>Sensor input</b><small>Provide 3 operating settings and 21 sensor values.</small></div><span class="pill">22 INPUT FEATURES</span></div>
+<form method="post"><div class="field-block"><h4>Engine details</h4><div class="form-grid"><div><label>Engine identifier</label><input name="engine_name" value="Engine-001"></div></div></div>
+<div class="field-block"><h4>Operating settings</h4><div class="sensor-grid">{% for f in features[:3] %}<div><label>{{ f }}</label><input type="number" step="any" name="{{ f }}" value="{{ defaults[f] }}" required></div>{% endfor %}</div></div>
+<div class="field-block"><h4>Sensor measurements</h4><div class="sensor-grid">{% for f in features[3:] %}<div><label>{{ f|replace('_',' ')|title }}</label><input type="number" step="any" name="{{ f }}" value="{{ defaults[f] }}" required></div>{% endfor %}</div></div>
+<button class="btn primary">Run engine analysis <span>→</span></button></form></div>
+<div class="helper">Tip: For meaningful results, use sensor values from the same feature definitions and scaling as the dataset used to train the model. Arbitrary values may produce unreliable estimates.</div>
+{% endblock %}
